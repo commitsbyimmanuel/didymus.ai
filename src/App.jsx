@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { CHURCHES } from "./data/churches";
 import ChurchGlobe from "./ui/ChurchGlobe";
+import ChurchChat from "./pages/ChurchChat";
 
-function App() {
+function ChurchMap() {
   const [activeChurch, setActiveChurch] = useState(0);
 
   return (
@@ -13,9 +14,9 @@ function App() {
         <a className="brand" href="#top" aria-label="didymus.ai home">
           didymus<span>.</span>ai
         </a>
-        <div className="header-status">
-          <i /> Global church directory
-        </div>
+        <a className="map-chat-link" href="/rak-evangelical/chat">
+          Demo Chat: RAK Evangelical Church <span aria-hidden="true">↗</span>
+        </a>
       </header>
 
       <section className="map-hero" aria-label="Church map">
@@ -25,14 +26,9 @@ function App() {
         />
 
         <div className="hero-copy">
-          <div className="eyebrow">
-            <span /> Explore the map
-          </div>
           <h1>
-            <em>Explore</em>{" "}
-            <br />
-            churches{" "}
-            <br />
+            <em>Explore</em> <br />
+            churches <br />
             worldwide
           </h1>
           <p>
@@ -72,6 +68,36 @@ function App() {
           </div>
         </section>
       </section>
+    </main>
+  );
+}
+
+function App() {
+  const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
+  const church = CHURCHES.find((item) => item.id === "rak-evangelical");
+
+  if (pathname === `/${church.id}/chat`) return <ChurchChat church={church} />;
+  if (pathname === "/") return <ChurchMap />;
+
+  return (
+    <main className="chat-page">
+      <header className="site-header chat-header">
+        <a className="brand" href="/" aria-label="didymus.ai home">
+          didymus<span>.</span>ai
+        </a>
+      </header>
+      <div className="chat-content chat-not-found">
+        <section className="chat-intro">
+          <h1>Page not found.</h1>
+          <p>
+            This page isn’t available. You can return to the map or try the demo
+            chat.
+          </p>
+        </section>
+        <a href="/">Back to map</a>
+        {" · "}
+        <a href="/rak-evangelical/chat">Demo Chat: RAK Evangelical Church</a>
+      </div>
     </main>
   );
 }

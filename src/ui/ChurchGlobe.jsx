@@ -351,11 +351,6 @@ export default function ChurchGlobe({ activeIndex, onActiveChange }) {
 
   return (
     <div className="globe-shell">
-      <div className="globe-meta globe-meta-top">
-        <span>NATURAL EARTH / 1:110M</span>
-        <span className="signal"><i /> LIVE MAP</span>
-      </div>
-
       <div
         className="globe-stage"
         ref={stageRef}
