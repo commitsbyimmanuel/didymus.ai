@@ -35,12 +35,8 @@ export default defineConfig(({ command }) => {
     server: {
       proxy: {
         "/api": {
-          target: "https://api.didymus.ai",
+          target: "http://127.0.0.1:8000",
           changeOrigin: true,
-          configure(proxy) {
-            // The local Vite server is the HTTP client; keep production CORS unchanged.
-            proxy.on("proxyReq", (request) => request.setHeader("Origin", "https://didymus.ai"));
-          },
         },
       },
     },

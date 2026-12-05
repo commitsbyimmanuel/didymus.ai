@@ -6,6 +6,14 @@ didymus.ai is a platform where users can find churches. didymus listens to sermo
 
 Run `corepack pnpm dev` and open `/rak-evangelical/chat`, or use **RAK Church chat** in the map header. Direct links and a trailing slash are supported. `vercel.json` provides the SPA fallback so opening or refreshing the chat URL works on Vercel. Other static hosts must likewise serve `index.html` for application routes.
 
+Development `/api` requests now proxy to `http://127.0.0.1:8000` for the local
+Nemotron API. Start your chosen API container first and allow
+`http://localhost:5173` and `http://127.0.0.1:5173` in its `ALLOWED_ORIGINS`.
+The API's local GPU/cache/run instructions are in the sibling
+`didymus-backend-deployment/service-api/README.md`. A stopped local API produces
+a local error; development does not fall back to the public API. Use fresh
+conversations locally and on the live site when comparing the same questions.
+
 Production chat sends a streaming POST to `https://api.didymus.ai/api/churches/rak-evangelical/chat/stream`. It renders live answer deltas, current-turn sermon citations, and Markdown (including lists, emphasis, quotations and tables). HTML is disabled; model-supplied images are not fetched. There is no sample-answer fallback and no frontend API key or tuning panel.
 
 - `src/data/chatPrompts.js`: suggested starter questions.
