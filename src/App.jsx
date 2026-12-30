@@ -4,7 +4,9 @@ import ChurchGlobe from "./ui/ChurchGlobe";
 import ChurchChat from "./pages/ChurchChat";
 
 function ChurchMap() {
-  const [activeChurch, setActiveChurch] = useState(0);
+  const [selection, setSelection] = useState({ index: 0, zoom: 1 });
+  // Selecting the same church again should also recenter a manually rotated globe.
+  const selectChurch = (index, zoom) => setSelection({ index, zoom });
 
   return (
     <main className="map-page" id="top">
@@ -17,10 +19,7 @@ function ChurchMap() {
       </header>
 
       <section className="map-hero" aria-label="Church map">
-        <ChurchGlobe
-          activeIndex={activeChurch}
-          onActiveChange={setActiveChurch}
-        />
+        <ChurchGlobe selection={selection} onSelect={selectChurch} />
 
         <div className="hero-copy">
           <h1>
@@ -43,11 +42,11 @@ function ChurchMap() {
           <div className="location-list">
             {CHURCHES.map((church, index) => (
               <button
-                className={`location-card ${activeChurch === index ? "is-active" : ""}`}
+                className={`location-card ${selection.index === index ? "is-active" : ""}`}
                 key={church.id}
-                onClick={() => setActiveChurch(index)}
+                onClick={() => selectChurch(index)}
                 type="button"
-                aria-pressed={activeChurch === index}
+                aria-pressed={selection.index === index}
               >
                 <span className="location-number">
                   {String(index + 1).padStart(2, "0")}

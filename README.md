@@ -2,6 +2,14 @@
 
 didymus.ai is a platform where users can find churches. didymus listens to sermons of churches that it can find online and attempts to gauge their beliefs.
 
+## Exploring the globe
+
+Select a church in the bottom row to focus its popup. A numbered marker groups nearby churches. Select the number to zoom until the markers separate. If they would still overlap at maximum zoom, a list lets you choose a church directly. On phones the globe shows one popup at a time.
+
+Drag or use the arrow keys to rotate. Scroll, pinch or press `+` and `-` to zoom up to 7×. Use **Reset zoom** or press `0` to return to the selected church at world scale. Escape closes an open chooser.
+
+`ChurchGlobe.jsx` projects coordinates and controls the camera. `churchLayout.js` groups projected points and places popups in screen pixels. `ChurchMarkers.jsx` renders the interactive controls, independent of the canvas projection.
+
 ## Church chat
 
 Run `corepack pnpm dev`, select a church from **Churches on the map**, then click the chat icon in its globe popup. The map links to `/rak-evangelical/chat` and `/eccd-dubai/chat`. Direct links and a trailing slash are supported. `vercel.json` provides the SPA fallback so opening or refreshing the chat URL works on Vercel. Other static hosts must likewise serve `index.html` for application routes.
