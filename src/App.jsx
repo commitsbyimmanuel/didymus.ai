@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CHURCHES } from "./data/churches";
+import { CHAT_CHURCHES, CHURCHES } from "./data/churches";
 import ChurchGlobe from "./ui/ChurchGlobe";
 import ChurchChat from "./pages/ChurchChat";
 
@@ -13,9 +13,6 @@ function ChurchMap() {
       <header className="site-header">
         <a className="brand" href="#top" aria-label="didymus.ai home">
           didymus<span>.</span>ai
-        </a>
-        <a className="map-chat-link" href="/rak-evangelical/chat">
-          Demo Chat: RAK Evangelical Church <span aria-hidden="true">↗</span>
         </a>
       </header>
 
@@ -50,6 +47,7 @@ function ChurchMap() {
                 key={church.id}
                 onClick={() => setActiveChurch(index)}
                 type="button"
+                aria-pressed={activeChurch === index}
               >
                 <span className="location-number">
                   {String(index + 1).padStart(2, "0")}
@@ -74,9 +72,9 @@ function ChurchMap() {
 
 function App() {
   const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
-  const church = CHURCHES.find((item) => item.id === "rak-evangelical");
+  const church = CHAT_CHURCHES.find((item) => pathname === `/${item.id}/chat`);
 
-  if (pathname === `/${church.id}/chat`) return <ChurchChat church={church} />;
+  if (church) return <ChurchChat church={church} />;
   if (pathname === "/") return <ChurchMap />;
 
   return (
@@ -89,14 +87,9 @@ function App() {
       <div className="chat-content chat-not-found">
         <section className="chat-intro">
           <h1>Page not found.</h1>
-          <p>
-            This page isn’t available. You can return to the map or try the demo
-            chat.
-          </p>
+          <p>This page isn’t available. You can return to the map to explore churches.</p>
         </section>
         <a href="/">Back to map</a>
-        {" · "}
-        <a href="/rak-evangelical/chat">Demo Chat: RAK Evangelical Church</a>
       </div>
     </main>
   );

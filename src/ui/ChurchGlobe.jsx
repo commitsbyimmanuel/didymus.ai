@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { CHURCHES } from "../data/churches";
+import ChurchChatLink from "./ChurchChatLink";
 
 const toRadians = (degrees) => (degrees * Math.PI) / 180;
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
@@ -124,10 +125,6 @@ export default function ChurchGlobe({ activeIndex, onActiveChange }) {
     rotation.lastInteraction = performance.now();
   }, [activeIndex]);
 
-  const chooseChurch = useCallback((index) => {
-    onActiveChange(index);
-  }, [onActiveChange]);
-
   useEffect(() => {
     const canvas = canvasRef.current;
     const stage = stageRef.current;
@@ -166,8 +163,16 @@ export default function ChurchGlobe({ activeIndex, onActiveChange }) {
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     };
 
-    const observer = new ResizeObserver(resize);
+    // Measure labels only when their layout changes, outside the animation loop.
+    const labelSizes = new Map();
+    const observer = new ResizeObserver((entries) => {
+      for (const { target } of entries) {
+        if (target === stage) resize();
+        else labelSizes.set(target, { width: target.offsetWidth, height: target.offsetHeight });
+      }
+    });
     observer.observe(stage);
+    for (const label of labelRefs.current) observer.observe(label);
     resize();
 
     const render = (time) => {
@@ -243,7 +248,7 @@ export default function ChurchGlobe({ activeIndex, onActiveChange }) {
           pin.style.top = `${y}px`;
           pin.style.opacity = visible ? String(clamp((projected.z - 0.04) * 2.8, 0.25, 1)) : "0";
           pin.style.pointerEvents = visible ? "auto" : "none";
-          pin.style.zIndex = String(Math.round(projected.z * 100) + 10);
+          pin.style.zIndex = index === activeRef.current ? "120" : String(Math.round(projected.z * 100) + 10);
           pin.classList.toggle("is-active", index === activeRef.current);
         }
         return { index, x, y, z: projected.z };
@@ -261,15 +266,16 @@ export default function ChurchGlobe({ activeIndex, onActiveChange }) {
 
       for (const item of visible) {
         const label = labelRefs.current[item.index];
-        if (!label) continue;
-        const labelWidth = compact ? label.offsetWidth : item.index === activeRef.current ? 196 : 166;
-        const labelX = compact ? clamp(item.x, labelWidth / 2 + 12, width - labelWidth / 2 - 12) : item.x;
+        const size = labelSizes.get(label);
+        if (!size) continue;
+        const labelWidth = size.width;
+        const labelX = clamp(item.x, labelWidth / 2 + 12, width - labelWidth / 2 - 12);
         label.style.setProperty("--label-offset", `${labelX - item.x}px`);
         const box = {
           left: labelX - labelWidth / 2,
           right: labelX + labelWidth / 2,
-          top: item.y - 72,
-          bottom: item.y - 16,
+          top: item.y - size.height - 9,
+          bottom: item.y - 9,
         };
         const collides = accepted.some((other) => !(
           box.right + 10 < other.left
@@ -298,6 +304,8 @@ export default function ChurchGlobe({ activeIndex, onActiveChange }) {
   }, []);
 
   const handlePointerDown = (event) => {
+    // Capturing the pointer here would redirect clicks on pin controls to the globe.
+    if (event.target.closest(".church-pin")) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     const rotation = rotationRef.current;
     rotation.targetYaw = null;
@@ -366,24 +374,38 @@ export default function ChurchGlobe({ activeIndex, onActiveChange }) {
       >
         <canvas ref={canvasRef} aria-hidden="true" />
         {CHURCHES.map((church, index) => (
-          <button
-            type="button"
+          <div
             className="church-pin"
             ref={(node) => { pinRefs.current[index] = node; }}
             key={church.id}
-            onClick={(event) => {
-              event.stopPropagation();
-              chooseChurch(index);
-            }}
-            aria-label={`View ${church.name}, ${church.city}, ${church.country}`}
           >
-            <span className="pin-label" ref={(node) => { labelRefs.current[index] = node; }}>
-              <span className="pin-label-icon">✦</span>
-              <span><strong>{church.shortName}</strong><small>{church.city}, {church.countryCode}</small></span>
-            </span>
-            <span className="pin-pulse" />
-            <span className="pin-core" />
-          </button>
+            <div className="pin-label" ref={(node) => { labelRefs.current[index] = node; }}>
+              <button type="button" className="pin-select" onClick={() => onActiveChange(index)}>
+                <span className="pin-label-icon" aria-hidden="true">✦</span>
+                <span className="pin-details">
+                  <strong>{church.shortName}</strong>
+                  <small>{church.city}, {church.countryCode}</small>
+                </span>
+              </button>
+              <ChurchChatLink church={church} />
+              <div className="pin-notes">
+                <p>Metrics will appear here in the future</p>
+                {church.chatEnabled && (
+                  <p>Click the chat icon above to chat with didymus about this church.</p>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="pin-marker"
+              tabIndex={-1}
+              onClick={() => onActiveChange(index)}
+              aria-label={`View ${church.name}, ${church.city}, ${church.country}`}
+            >
+              <span className="pin-pulse" />
+              <span className="pin-core" />
+            </button>
+          </div>
         ))}
         <div className="globe-crosshair globe-crosshair-x" aria-hidden="true" />
         <div className="globe-crosshair globe-crosshair-y" aria-hidden="true" />

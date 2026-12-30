@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { RAK_CHAT_PROMPTS } from "../data/chatPrompts";
+import { CHAT_PROMPTS } from "../data/chatPrompts";
 import { CHAT_PROCESSING_ANIMATIONS, CHAT_PROCESSING_TEXT } from "../data/chatCopy";
 import { askChurch, ChatError, processingStage, processingText } from "../services/churchChat";
 import { createChatHaptics } from "../services/chatHaptics";
@@ -173,7 +173,7 @@ export default function ChurchChat({ church }) {
             <section className="chat-welcome" aria-label="Suggested questions">
               <p>What would you like to know about the preaching at this church?</p>
               <div className="chat-suggestions">
-                {RAK_CHAT_PROMPTS.map((question) => (
+                {CHAT_PROMPTS.map((question) => (
                   <button type="button" key={question} onClick={() => send(question)}>
                     <span>{question}</span><span aria-hidden="true">↗</span>
                   </button>

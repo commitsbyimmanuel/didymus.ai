@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { askChurch, CHAT_API_BASE, ChatError, processingText } from "./churchChat.js";
 import { CHAT_PROCESSING_TEXT } from "../data/chatCopy.js";
+import { CHAT_CHURCHES, CHURCHES } from "../data/churches.js";
 
 const source = { id: "S1", title: "A sermon", preacher: "A preacher", date: "2025-07-20T00:00:00Z", text: "A complete sermon excerpt." };
 const final = { answer: "Believers may suffer. [S1]", sources: [source] };
@@ -47,6 +48,18 @@ test("posts to the live API and forwards stage, source and incremental text even
   assert.equal(options.credentials, "omit");
   assert.equal(options.headers.Accept, "text/event-stream");
   assert.deepEqual(JSON.parse(options.body), { question: request.question, messages: [] });
+});
+
+test("RAK and ECCD lead the map and are the only churches with chat", async (context) => {
+  const fetch = mockFetch(context);
+  assert.deepEqual(CHURCHES.slice(0, 2).map((church) => church.id), ["rak-evangelical", "eccd-dubai"]);
+  assert.deepEqual(CHAT_CHURCHES, CHURCHES.slice(0, 2));
+  assert.deepEqual(await askChurch({ ...request, churchId: "eccd-dubai" }), final);
+  assert.equal(fetch.mock.calls[0].arguments[0], `${CHAT_API_BASE}/api/churches/eccd-dubai/chat/stream`);
+  for (const church of CHURCHES.slice(2)) {
+    await assert.rejects(askChurch({ ...request, churchId: church.id }), { code: "unavailable" });
+  }
+  assert.equal(fetch.mock.callCount(), 1);
 });
 
 test("decodes multibyte UTF-8 and CRLF even when every byte is a separate chunk", async (context) => {

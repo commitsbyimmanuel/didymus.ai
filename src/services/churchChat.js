@@ -1,4 +1,5 @@
 import { CHAT_PROCESSING_TEXT } from "../data/chatCopy.js";
+import { CHAT_CHURCHES } from "../data/churches.js";
 
 // These keys are the API's protocol strings; editable display copy lives in chatCopy.js.
 const API_STAGE_KEYS = new Map([
@@ -138,7 +139,7 @@ export async function askChurch({
   onSources = () => {}, onDelta = () => {},
 }) {
   if (signal?.aborted) throw new DOMException("Request cancelled", "AbortError");
-  if (churchId !== "rak-evangelical") {
+  if (!CHAT_CHURCHES.some((church) => church.id === churchId)) {
     throw new ChatError("unavailable", "Chat isn’t available for this church yet.");
   }
   question = question.trim();

@@ -4,7 +4,7 @@ didymus.ai is a platform where users can find churches. didymus listens to sermo
 
 ## Church chat
 
-Run `corepack pnpm dev` and open `/rak-evangelical/chat`, or use **RAK Church chat** in the map header. Direct links and a trailing slash are supported. `vercel.json` provides the SPA fallback so opening or refreshing the chat URL works on Vercel. Other static hosts must likewise serve `index.html` for application routes.
+Run `corepack pnpm dev`, select a church from **Churches on the map**, then click the chat icon in its globe popup. The map links to `/rak-evangelical/chat` and `/eccd-dubai/chat`. Direct links and a trailing slash are supported. `vercel.json` provides the SPA fallback so opening or refreshing the chat URL works on Vercel. Other static hosts must likewise serve `index.html` for application routes.
 
 Development `/api` requests now proxy to `http://127.0.0.1:8000` for the local
 Nemotron API. Start your chosen API container first and allow
@@ -14,7 +14,7 @@ The API's local GPU/cache/run instructions are in the sibling
 a local error; development does not fall back to the public API. Use fresh
 conversations locally and on the live site when comparing the same questions.
 
-Production chat sends a streaming POST to `https://api.didymus.ai/api/churches/rak-evangelical/chat/stream`. It renders live answer deltas, current-turn sermon citations, and Markdown (including lists, emphasis, quotations and tables). HTML is disabled; model-supplied images are not fetched. There is no sample-answer fallback and no frontend API key or tuning panel.
+Production chat sends a streaming POST to `https://api.didymus.ai/api/churches/{churchId}/chat/stream`. Each church marked `chatEnabled` in `src/data/churches.js` needs a matching public ID in the API. The chat renders live answer deltas, current-turn sermon citations, and Markdown (including lists, emphasis, quotations and tables). HTML is disabled; model-supplied images are not fetched. There is no sample-answer fallback and no frontend API key or tuning panel.
 
 - `src/data/chatPrompts.js`: suggested starter questions.
 - `src/data/chatCopy.js`: edit only the three processing label values (`followup`, `search`, `answer`), including the initial loading message. The API lookup keys live separately in `churchChat.js`; leave those unchanged. Only a frontend rebuild/deploy is needed to change the displayed copy.
@@ -24,7 +24,7 @@ Production chat sends a streaming POST to `https://api.didymus.ai/api/churches/r
 
 Only six recent complete Q&A pairs are sent; UI IDs, old source excerpts and old assistant citation markers are excluded. Older pairs are dropped if necessary to fit the backend's request-size limit. **New chat** aborts the current request and clears history. Incomplete/failed replies are removed and the failed question is restored when the composer is empty. Conversation state stays in memory and clears on reload.
 
-The Vite development server proxies `/api` to `https://api.didymus.ai`, supplying the approved frontend Origin on that server-to-server request. Local development therefore does not require adding localhost to the backend CORS list. Production browsers call the API directly: the backend must allow the deployed frontend origin (`https://didymus.ai` by default). Add any separate preview or `www` origins to backend `ALLOWED_ORIGINS` explicitly if you use them. DNS and HTTPS for the API hostname must be working; connection failures are shown as retryable errors.
+Production browsers call the API directly. The backend must allow the deployed frontend origin (`https://didymus.ai` by default). Add any separate preview or `www` origins to backend `ALLOWED_ORIGINS` explicitly if you use them. Connection failures are shown as retryable errors.
 
 No new environment variables are required. Production API URL and client history limits live in `churchChat.js`. Model/retrieval settings remain in the service API's `app/config.py` and editable prompts.
 

@@ -1,6 +1,7 @@
 export const CHURCHES = [
   {
     id: "rak-evangelical",
+    chatEnabled: true,
     name: "RAK Evangelical Church",
     shortName: "RAK Evangelical Church",
     city: "Ras Al Khaimah",
@@ -8,6 +9,17 @@ export const CHURCHES = [
     countryCode: "UAE",
     lat: 25.7895,
     lng: 55.9432,
+  },
+  {
+    id: "eccd-dubai",
+    chatEnabled: true,
+    name: "ECCD",
+    shortName: "ECCD",
+    city: "Dubai",
+    country: "United Arab Emirates",
+    countryCode: "UAE",
+    lat: 25.231,
+    lng: 55.318,
   },
   {
     id: "redeemer-dubai",
@@ -28,16 +40,6 @@ export const CHURCHES = [
     countryCode: "UAE",
     lat: 25.165,
     lng: 55.289,
-  },
-  {
-    id: "eccd-dubai",
-    name: "ECCD",
-    shortName: "ECCD",
-    city: "Dubai",
-    country: "United Arab Emirates",
-    countryCode: "UAE",
-    lat: 25.231,
-    lng: 55.318,
   },
   {
     id: "compass-huntington",
@@ -70,3 +72,5 @@ export const CHURCHES = [
     lng: 100.5018,
   },
 ];
+
+export const CHAT_CHURCHES = CHURCHES.filter((church) => church.chatEnabled);

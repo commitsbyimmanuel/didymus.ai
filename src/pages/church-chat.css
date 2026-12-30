@@ -24,19 +24,13 @@
   font-size: 12px;
 }
 
-.chat-nav a,
-.map-chat-link {
+.chat-nav a {
   color: #a4a49e;
   transition: color 150ms;
 }
 
-.chat-nav a:hover,
-.map-chat-link:hover {
+.chat-nav a:hover {
   color: #f4f4f2;
-}
-
-.map-chat-link {
-  font-size: 12px;
 }
 
 .new-chat {
