@@ -51,10 +51,10 @@ export default function ChurchMarkers({ ref, onSelect, onExpand, invalidate }) {
     dismiss() {
       setChoices(null);
     },
-    update(points, bounds, activeIndex, compact) {
+    update(points, bounds, activeIndex, compact, zoom) {
       if (choices) return [];
       const clusters = clusterPins(points, pinSpacing(compact));
-      const placed = layoutLabels(clusters, sizes.current, bounds, activeIndex, compact);
+      const placed = layoutLabels(clusters, sizes.current, bounds, activeIndex, compact, zoom);
       groups.current = [];
       for (const group of clusters) groups.current[group.members[0].index] = group;
 

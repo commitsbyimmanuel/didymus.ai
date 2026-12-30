@@ -4,7 +4,7 @@ didymus.ai is a platform where users can find churches. didymus listens to sermo
 
 ## Exploring the globe
 
-Select a church in the bottom row to focus its popup. A numbered marker groups nearby churches. Select the number to zoom until the markers separate. If they would still overlap at maximum zoom, a list lets you choose a church directly. On phones the globe shows one popup at a time.
+The overview shows one church popup. Select any church in the bottom row to focus it. On desktop, zooming past 1.35× can reveal a second nearby popup. Select the UAE count once to preview RAK and ECCD, then again to separate RAK from Dubai. If the markers would still overlap at maximum zoom, a list lets you choose a church directly. Phones keep one popup at a time.
 
 Drag or use the arrow keys to rotate. Scroll, pinch or press `+` and `-` to zoom up to 7×. Use **Reset zoom** or press `0` to return to the selected church at world scale. Escape closes an open chooser.
 

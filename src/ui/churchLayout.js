@@ -22,14 +22,35 @@ export function clusterPins(points, distance) {
 }
 
 export const pinSpacing = (compact) => compact ? 38 : 26;
+const NEIGHBOUR_ZOOM = 1.35;
+const PREVIEW_ZOOM = 1.6;
 
-// Project the group at the destination before zooming. If even the closest
-// view can't separate the members, offer a chooser instead of a dead zoom.
-export function expansionZoom(pointsAtUnitZoom, compact, maxZoom) {
-  for (let zoom = 2; zoom <= maxZoom; zoom++) {
-    if (clusterPins(pointsAtUnitZoom, (pinSpacing(compact) + 2) / zoom).length > 1) return zoom;
+// Keep the current scale within a tight group, but don't carry a close-up
+// across the globe when the user picks a different destination.
+export function selectionZoom(currentZoom, distanceAtUnitZoom, compact) {
+  if (distanceAtUnitZoom * currentZoom < pinSpacing(compact)) return currentZoom;
+  return Math.min(currentZoom, 1);
+}
+
+export function expansionZoom(pointsAtUnitZoom, compact, maxZoom, currentZoom) {
+  // Show the second chat popup first. A further click separates the pins.
+  if (!compact && currentZoom < NEIGHBOUR_ZOOM
+    && pointsAtUnitZoom.filter((point) => point.chatEnabled).length >= 2) {
+    return PREVIEW_ZOOM;
   }
-  return null;
+
+  // Find the first scale at which the group splits, to within 0.01×.
+  // Allow one pixel of clearance so small camera movements don't merge it again.
+  const splits = (zoom) => clusterPins(pointsAtUnitZoom, (pinSpacing(compact) + 1) / zoom).length > 1;
+  if (!splits(maxZoom)) return null;
+  let low = currentZoom;
+  let high = maxZoom;
+  while (high - low > 0.01) {
+    const middle = (low + high) / 2;
+    if (splits(middle)) high = middle;
+    else low = middle;
+  }
+  return high;
 }
 
 function intersects(a, b, gap) {
@@ -51,6 +72,7 @@ function placeLabel(group, size, bounds, occupied) {
     [x + offset, middle], [x - width - offset, middle],
     [x - width + 22, above], [x - width + 22, below],
     [x - 22, above], [x - 22, below],
+    [centered, above - 22], [centered, below + 22],
     [x + offset + 48, middle], [x - width - offset - 48, middle],
   ];
 
@@ -66,29 +88,35 @@ function placeLabel(group, size, bounds, occupied) {
   return null;
 }
 
-export function layoutLabels(groups, sizes, bounds, activeIndex, compact) {
+export function layoutLabels(groups, sizes, bounds, activeIndex, compact, zoom) {
   const occupied = [];
   const candidates = [];
+  const active = groups.flatMap((group) => group.members).find((p) => p.index === activeIndex);
   for (const group of groups) {
     const { x, y, members } = group;
     const r = members.length > 1 ? 17 : 11;
     occupied.push({ left: x - r, right: x + r, top: y - r, bottom: y + r });
-    // Keep a selected church and chat-enabled neighbours individually accessible.
+    // The active popup always gets first choice of space.
     const featured = members.filter((p) => p.index === activeIndex || p.chatEnabled);
     for (const point of featured.length ? featured : [members[0]]) {
       const priority = point.index === activeIndex ? 2 : point.chatEnabled ? 1 : 0;
-      candidates.push({ index: point.index, group, priority });
+      const distance = active ? Math.hypot(point.x - active.x, point.y - active.y) : 0;
+      candidates.push({ index: point.index, group, priority, distance });
     }
   }
-  candidates.sort((a, b) => b.priority - a.priority);
+  candidates.sort((a, b) => b.priority - a.priority || a.distance - b.distance);
   const labels = [];
   for (const { index, group } of candidates) {
     if (!sizes[index]) continue;
+    if (labels.length) {
+      const first = labels[0].group;
+      if (Math.hypot(group.x - first.x, group.y - first.y) > pinSpacing(compact) * zoom) continue;
+    }
     const box = placeLabel(group, sizes[index], bounds, occupied);
     if (!box) continue;
     labels.push({ index, group, ...box });
     occupied.push(box);
-    if (labels.length === (compact ? 1 : 4)) break;
+    if (compact || zoom < NEIGHBOUR_ZOOM || labels.length === 2) break;
   }
   return labels;
 }

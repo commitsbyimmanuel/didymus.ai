@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { CHURCHES } from "../data/churches";
 import ChurchMarkers from "./ChurchMarkers";
-import { expansionZoom } from "./churchLayout";
+import { expansionZoom, selectionZoom } from "./churchLayout";
 
 const toRadians = (degrees) => (degrees * Math.PI) / 180;
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
@@ -100,17 +100,28 @@ export default function ChurchGlobe({ selection, onSelect }) {
 
   useEffect(() => {
     dirty.current = true;
+    const previous = churchPoint(CHURCHES[activeRef.current]);
     activeRef.current = selection.index;
     markersRef.current.dismiss();
     const rotation = rotationRef.current;
     const church = CHURCHES[selection.index];
     rotation.targetYaw = shortestTarget(rotation.yaw, toRadians(church.lng));
     rotation.targetPitch = toRadians(church.lat);
-    rotation.targetZoom = selection.zoom ?? Math.max(1.6, rotation.zoom);
+    const next = churchPoint(church);
+    const distance = Math.hypot(next.x - previous.x, next.y - previous.y, next.z - previous.z);
+    rotation.targetZoom = selection.zoom ?? selectionZoom(
+      rotation.zoom, distance * rotation.baseRadius, stageRef.current.clientWidth <= 640,
+    );
     rotation.velocityX = 0;
     rotation.velocityY = 0;
     rotation.lastInteraction = performance.now();
   }, [selection]);
+
+  // A popup or cluster choice is already in view. Only the bottom list
+  // needs to decide whether to back out of a previous close-up.
+  function selectVisibleChurch(index) {
+    onSelect(index, rotationRef.current.zoom);
+  }
 
   function expandCluster(members) {
     const focus = members.find((p) => p.index === selection.index) ?? members[0];
@@ -119,11 +130,11 @@ export default function ChurchGlobe({ selection, onSelect }) {
     const project = projector(toRadians(lng), toRadians(lat));
     const points = members.map(({ index }) => {
       const { x, y } = project(churchPoint(CHURCHES[index]));
-      return { index, x: x * baseRadius, y: y * baseRadius };
+      return { index, x: x * baseRadius, y: y * baseRadius, chatEnabled: CHURCHES[index].chatEnabled };
     });
-    const target = expansionZoom(points, stageRef.current.clientWidth <= 640, MAX_ZOOM);
+    const target = expansionZoom(points, stageRef.current.clientWidth <= 640, MAX_ZOOM, zoom);
     if (!target) return false;
-    onSelect(focus.index, Math.max(zoom, target));
+    onSelect(focus.index, target);
     return true;
   }
 
@@ -276,7 +287,7 @@ export default function ChurchGlobe({ selection, onSelect }) {
       }).filter(({ x, y, z }) => z > 0.04 && x >= bounds.left && x <= bounds.right
         && y >= bounds.top && y <= bounds.bottom);
 
-      const labels = markersRef.current.update(points, bounds, activeRef.current, compact);
+      const labels = markersRef.current.update(points, bounds, activeRef.current, compact, rotation.zoom);
       for (const { group, endX, endY, index } of labels) {
         context.beginPath();
         context.moveTo(group.x, group.y);
@@ -393,7 +404,7 @@ export default function ChurchGlobe({ selection, onSelect }) {
         onKeyDown={handleKeyDown}
       >
         <canvas ref={canvasRef} aria-hidden="true" />
-        <ChurchMarkers ref={markersRef} onSelect={onSelect} onExpand={expandCluster} invalidate={invalidate} />
+        <ChurchMarkers ref={markersRef} onSelect={selectVisibleChurch} onExpand={expandCluster} invalidate={invalidate} />
         <div className="globe-crosshair globe-crosshair-x" aria-hidden="true" />
         <div className="globe-crosshair globe-crosshair-y" aria-hidden="true" />
       </div>
